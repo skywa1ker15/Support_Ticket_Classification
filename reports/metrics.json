@@ -1,0 +1,22 @@
+{
+  "train_rows": 9997,
+  "test_rows": 3080,
+  "intents": 77,
+  "overlapping_rows_removed_from_training": 6,
+  "baseline_accuracy": 0.013,
+  "accuracy": 0.9162,
+  "macro_f1": 0.9164,
+  "accuracy_with_one_typo_per_ticket": 0.8601,
+  "review_routing": {
+    "threshold": 0.4,
+    "handled_automatically": 0.9432,
+    "accuracy_when_automatic": 0.9456
+  },
+  "weakest_intents_f1": {
+    "balance_not_updated_after_bank_transfer": 0.732,
+    "top_up_failed": 0.8,
+    "card_not_working": 0.817,
+    "failed_transfer": 0.828,
+    "pending_transfer": 0.835
+  }
+}

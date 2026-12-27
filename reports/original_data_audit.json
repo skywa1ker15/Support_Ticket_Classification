@@ -1,0 +1,11 @@
+{
+  "rows": 8469,
+  "Ticket Type": {
+    "guessing": 0.2069,
+    "trained_model": 0.1912
+  },
+  "Ticket Priority": {
+    "guessing": 0.2588,
+    "trained_model": 0.2513
+  }
+}
