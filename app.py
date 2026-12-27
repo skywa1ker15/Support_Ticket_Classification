@@ -1,34 +1,33 @@
 import streamlit as st
-import pickle
-import re
-import nltk
-from nltk.corpus import stopwords
 
-nltk.download("stopwords")
+from model import build_model, classify, load_model
+from train import load_data
 
-model_cat = pickle.load(open("category_model.pkl", "rb"))
-model_pri = pickle.load(open("priority_model.pkl", "rb"))
-vectorizer = pickle.load(open("vectorizer.pkl", "rb"))
 
-stop_words = set(stopwords.words("english"))
+@st.cache_resource(show_spinner="Training the model for the first time...")
+def get_model():
+    try:
+        return load_model()
+    except FileNotFoundError:
+        train, _, _ = load_data()
+        return build_model().fit(train["text"], train["category"])
 
-def clean_text(text):
-    text = str(text).lower()
-    text = re.sub(r"[^a-zA-Z\s]", "", text)
-    text = text.split()
-    text = [w for w in text if w not in stop_words]
-    return " ".join(text)
 
-st.title("Ticket Classifier System")
+def label(name):
+    return name.replace("_", " ").strip(" ?").capitalize()
 
-text = st.text_area("Enter ticket text")
 
-if st.button("Predict"):
-    cleaned = clean_text(text)
-    vec = vectorizer.transform([cleaned])
+st.title("Support ticket classifier")
+st.caption("Trained on 77 types of real banking support question. It only knows those topics.")
+text = st.text_area("Ticket text", placeholder="My card still hasn't arrived after two weeks")
 
-    cat = model_cat.predict(vec)[0]
-    pri = model_pri.predict(vec)[0]
-
-    st.success("Category: " + cat)
-    st.success("Priority: " + pri)
+if st.button("Classify"):
+    if not text.strip():
+        st.warning("Enter the ticket text first.")
+    else:
+        result = classify(get_model(), text)
+        st.metric(label(result["intent"]), f"{result['confidence']:.0%} confident")
+        if result["needs_review"]:
+            st.warning("Low confidence: send this one to a person.")
+        st.write("Next most likely: " + ", ".join(
+            f"{label(name)} ({score:.0%})" for name, score in result["alternatives"]))
